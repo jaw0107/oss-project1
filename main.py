@@ -6,6 +6,8 @@ import pygame
 from settings import (
     WIDTH, HEIGHT, FPS, TITLE, HIGHSCORE_FILE,
     ENEMY_SPAWN_MS, START_LIVES, SCORE_PER_ENEMY,
+    DIFFICULTY_SCORE_STEP, ENEMY_SPEED_BONUS_PER_LEVEL,
+    ENEMY_SPAWN_DECREASE_MS, ENEMY_SPAWN_MIN_MS,
     WHITE, YELLOW, RED, HUD_SHADE, GAME_OVER_SHADE,
 )
 from entities import Background, Player, Enemy
@@ -59,6 +61,9 @@ class Game:
         self.player = Player()
         self.all_sprites.add(self.player)
         self.score = 0
+        self.level = 1
+        self.spawn_interval_ms = ENEMY_SPAWN_MS
+        pygame.time.set_timer(SPAWN_ENEMY, self.spawn_interval_ms)
         self.lives = START_LIVES
         self.game_over = False
 
@@ -70,7 +75,7 @@ class Game:
             elif self.on_title:
                 self.handle_title_event(event)  # 시작 화면 입력은 여기서만 처리
             elif event.type == SPAWN_ENEMY and not self.game_over:
-                enemy = Enemy()
+                enemy = Enemy((self.level - 1) * ENEMY_SPEED_BONUS_PER_LEVEL)
                 self.enemies.add(enemy)
                 self.all_sprites.add(enemy)
             elif event.type == pygame.KEYDOWN:
@@ -114,6 +119,7 @@ class Game:
         hits = pygame.sprite.groupcollide(self.enemies, self.bullets, True, True)
         if hits:
             self.score += len(hits) * SCORE_PER_ENEMY
+            self.update_difficulty()
 
         # TODO(F4): 적이 플레이어에 닿으면 그 적을 없애고 생명(self.lives)을 1 줄일 것.
         #           힌트: pygame.sprite.spritecollide
@@ -132,6 +138,18 @@ class Game:
         if self.lives <= 0:
             self.lives = 0
             self.end_game()
+
+    def update_difficulty(self):
+        """점수에 맞춰 레벨, 적 속도 보너스, 적 생성 간격을 갱신한다."""
+        new_level = 1 + self.score // DIFFICULTY_SCORE_STEP
+        new_interval = max(
+            ENEMY_SPAWN_MIN_MS,
+            ENEMY_SPAWN_MS - (new_level - 1) * ENEMY_SPAWN_DECREASE_MS,
+        )
+        if new_level != self.level or new_interval != self.spawn_interval_ms:
+            self.level = new_level
+            self.spawn_interval_ms = new_interval
+            pygame.time.set_timer(SPAWN_ENEMY, self.spawn_interval_ms)
 
     def end_game(self):
         """게임 오버 처리."""
@@ -160,6 +178,7 @@ class Game:
         self.draw_text(f"LIVES: {self.lives}", self.font, WHITE, topright=(WIDTH - 10, 10))
         # TODO(F3): 화면 왼쪽 위에 현재 점수를 "SCORE: 120" 형태로 표시할 것.
         self.draw_text(f"SCORE: {self.score}", self.font, WHITE, topleft=(10, 10))
+        self.draw_text(f"LEVEL: {self.level}", self.font, WHITE, midtop=(WIDTH // 2, 10))
         if self.game_over:
             self.draw_game_over()
         pygame.display.flip()
