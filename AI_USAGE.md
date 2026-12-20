@@ -21,3 +21,4 @@ AI 를 전혀 쓰지 않았다면 표를 지우고 "이 과제에서 생성형 A
 | 2026-11-20 | Gemini | F4 | 플레이어 피격 및 적 하단 통과 시 생명 감소, 게임 오버 화면 중앙 텍스트 배치 좌표 | 피격·통과 생명 차감 로직을 반영하고, 음수 생명 표시 방지를 위해 `self.lives <= 0`일 때 `0`으로 고정하도록 적용 |
 | 2026-11-21 | Gemini | F5 | `highscore.txt` 파일 입출력 예외 처리 방법 | `FileNotFoundError`/`ValueError` 예외 처리와 로컬 점수 파일 제외를 위해 `.gitignore`에 추가 |
 | 2026-11-21 | Gemini | 기타 | 원격 브랜치 푸시(`feature/restart`), `README.md` 체크리스트 및 `AI_USAGE.md` 작성법 | 누락된 `feature/restart` 원격 푸시 완료 후 `README.md`와 `AI_USAGE.md` 최종 정리 |
+| 2026-12-15 | ChatGPT | 기타 | 이슈 #1을 바탕으로 `P` 키 일시 정지·재개 기능을 추가하는 방법 | 게임 갱신과 적 생성 타이머를 정지하고 PAUSED 안내를 표시하도록 적용했으며, 제출 전 직접 실행 확인 필요 |
